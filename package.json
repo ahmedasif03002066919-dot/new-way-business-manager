@@ -1,6 +1,6 @@
 {
   "name": "new-way-business-manager",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "New Way Business Manager Capacitor Android app",
   "scripts": {
@@ -10,7 +10,8 @@
   "dependencies": {
     "@capacitor/android": "7.4.3",
     "@capacitor/core": "7.4.3",
-    "@capacitor-community/text-to-speech": "6.1.0"
+    "@capacitor-community/text-to-speech": "6.1.0",
+    "@capacitor-community/speech-recognition": "7.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3",
