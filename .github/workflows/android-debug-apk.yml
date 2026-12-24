@@ -32,6 +32,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Install Sherpa offline Urdu speech engines
+        run: python scripts/install-sherpa-android.py
+
       - name: Render exact New Way splash mark as Android icon PNG
         run: |
           python -m pip install --quiet cairosvg
