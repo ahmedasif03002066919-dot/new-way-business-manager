@@ -27,6 +27,25 @@ if "jitpack.io" not in s:
         s += "\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url 'https://jitpack.io' } } }\n"
 settings.write_text(s, encoding="utf-8")
 
+# Capacitor's app module declares a flatDir repository. Gradle's
+# FAIL_ON_PROJECT_REPOS rejects it, so use project repositories for this
+# generated project and explicitly declare all required remote repositories
+# alongside Capacitor's local flatDir repository.
+if "RepositoriesMode.FAIL_ON_PROJECT_REPOS" in s:
+    s = s.replace("RepositoriesMode.FAIL_ON_PROJECT_REPOS", "RepositoriesMode.PREFER_PROJECT")
+settings.write_text(s, encoding="utf-8")
+
+app_gradle = Path("android/app/build.gradle")
+ag = app_gradle.read_text(encoding="utf-8")
+repo_block = re.search(r"repositories\\s*\\{", ag)
+if not repo_block:
+    ag = ag.replace("dependencies {", "repositories {\\n    google()\\n    mavenCentral()\\n    maven { url 'https://jitpack.io' }\\n}\\n\\ndependencies {", 1)
+else:
+    pos = repo_block.end()
+    ag = ag[:pos] + "\\n    google()\\n    mavenCentral()\\n    maven { url 'https://jitpack.io' }" + ag[pos:]
+app_gradle.write_text(ag, encoding="utf-8")
+
+
 # Capacitor's generated root build.gradle may add project-level Google/Maven
 # repositories while settings.gradle enforces FAIL_ON_PROJECT_REPOS. Remove
 # only the generated allprojects repositories block; settings.gradle is the
