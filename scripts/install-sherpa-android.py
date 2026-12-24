@@ -19,12 +19,12 @@ gradle.write_text(g, encoding="utf-8")
 settings = Path("android/settings.gradle")
 s = settings.read_text(encoding="utf-8")
 if "jitpack.io" not in s:
-    match = re.search(r"repositories\s*\{", s)
-    if match:
-        pos = match.end()
-        s = s[:pos] + "\n            maven { url 'https://jitpack.io' }" + s[pos:]
+    block = re.search(r"dependencyResolutionManagement[\\s\\S]*?repositories\\s*\\{", s)
+    if block:
+        pos = block.end()
+        s = s[:pos] + "\\n            maven { url 'https://jitpack.io' }" + s[pos:]
     else:
-        s += "\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url 'https://jitpack.io' } } }\n"
+        s += "\\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url 'https://jitpack.io' } } }\\n"
 settings.write_text(s, encoding="utf-8")
 
 manifest = main / "AndroidManifest.xml"
