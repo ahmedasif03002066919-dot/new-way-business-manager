@@ -1,0 +1,9 @@
+{
+  "appId": "com.newway.businessmanager",
+  "appName": "New Way Business Manager",
+  "webDir": "www",
+  "server": {
+    "url": "https://inventory-ai-manager.hatchable.site",
+    "cleartext": false
+  }
+}
