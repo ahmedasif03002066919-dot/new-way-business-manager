@@ -26,13 +26,16 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install Capacitor
+      - name: Install Capacitor and native plugins
         run: npm install
 
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Sync web app
+      - name: Generate official New Way launcher icons
+        run: npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#101114' --iconBackgroundColorDark '#101114' --splashBackgroundColor '#101114' --splashBackgroundColorDark '#101114'
+
+      - name: Sync Capacitor and native text-to-speech plugin
         run: npx cap sync android
 
       - name: Build debug APK
