@@ -32,6 +32,11 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Render exact New Way splash mark as Android icon PNG
+        run: |
+          python -m pip install --quiet cairosvg
+          python -c "import cairosvg; cairosvg.svg2png(url='assets/logo.svg', write_to='assets/icon.png', output_width=1024, output_height=1024)"
+
       - name: Generate official New Way launcher icons
         run: npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#101114' --iconBackgroundColorDark '#101114' --splashBackgroundColor '#101114' --splashBackgroundColorDark '#101114'
 
