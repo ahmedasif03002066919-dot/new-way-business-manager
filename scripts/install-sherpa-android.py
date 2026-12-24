@@ -1,0 +1,41 @@
+from pathlib import Path
+import re
+
+app = Path("android/app")
+main = app / "src/main"
+kotlin_src = Path("android-native/SherpaVoicePlugin.kt")
+dest = main / "java/com/newway/businessmanager/SherpaVoicePlugin.kt"
+dest.parent.mkdir(parents=True, exist_ok=True)
+dest.write_text(kotlin_src.read_text(encoding="utf-8"), encoding="utf-8")
+
+gradle = app / "build.gradle"
+g = gradle.read_text(encoding="utf-8")
+if "com.github.k2-fsa.sherpa-onnx:sherpa-onnx" not in g:
+    g = re.sub(r"dependencies\\s*\\{", "dependencies {\\n    implementation 'com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5'\\n    implementation 'org.apache.commons:commons-compress:1.27.1'", g, count=1)
+gradle.write_text(g, encoding="utf-8")
+
+settings = Path("android/settings.gradle")
+s = settings.read_text(encoding="utf-8")
+if "jitpack.io" not in s:
+    if "dependencyResolutionManagement" in s:
+        s = re.sub(r"(repositories\\s*\\{)", r"\\1\\n            maven { url 'https://jitpack.io' }", s, count=1)
+    else:
+        s += "\\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url 'https://jitpack.io' } } }\\n"
+settings.write_text(s, encoding="utf-8")
+
+manifest = main / "AndroidManifest.xml"
+m = manifest.read_text(encoding="utf-8")
+if "android.permission.RECORD_AUDIO" not in m:
+    m = m.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <application', 1)
+manifest.write_text(m, encoding="utf-8")
+
+activities = list((main / "java").rglob("MainActivity.java"))
+if not activities:
+    raise SystemExit("Capacitor MainActivity.java not found")
+activity = activities[0]
+a = activity.read_text(encoding="utf-8")
+if "SherpaVoicePlugin" not in a:
+    a = a.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport com.newway.businessmanager.SherpaVoicePlugin;")
+    a = a.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(android.os.Bundle savedInstanceState) {\\n        registerPlugin(SherpaVoicePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }")
+activity.write_text(a, encoding="utf-8")
+print("Sherpa offline ASR/TTS plugin installed into generated Android project")
