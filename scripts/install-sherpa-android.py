@@ -27,6 +27,39 @@ if "jitpack.io" not in s:
         s += "\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral(); maven { url 'https://jitpack.io' } } }\n"
 settings.write_text(s, encoding="utf-8")
 
+# Capacitor's generated root build.gradle may add project-level Google/Maven
+# repositories while settings.gradle enforces FAIL_ON_PROJECT_REPOS. Remove
+# only the generated allprojects repositories block; settings.gradle is the
+# single source of repositories and already contains Google, Maven Central,
+# and JitPack.
+root_gradle = Path("android/build.gradle")
+if root_gradle.exists():
+    lines = root_gradle.read_text(encoding="utf-8").splitlines(keepends=True)
+    kept = []
+    i = 0
+    while i < len(lines):
+        if lines[i].strip() == "allprojects {":
+            depth = 0
+            block = []
+            j = i
+            while j < len(lines):
+                line = lines[j]
+                block.append(line)
+                depth += line.count("{") - line.count("}")
+                j += 1
+                if depth == 0:
+                    break
+            if any("repositories" in line for line in block):
+                i = j
+                continue
+            kept.extend(block)
+            i = j
+            continue
+        kept.append(lines[i])
+        i += 1
+    root_gradle.write_text("".join(kept), encoding="utf-8")
+
+
 manifest = main / "AndroidManifest.xml"
 m = manifest.read_text(encoding="utf-8")
 if "android.permission.RECORD_AUDIO" not in m:
