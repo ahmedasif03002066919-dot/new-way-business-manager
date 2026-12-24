@@ -40,7 +40,7 @@ jobs:
       - name: Generate official New Way launcher icons
         run: npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#101114' --iconBackgroundColorDark '#101114' --splashBackgroundColor '#101114' --splashBackgroundColorDark '#101114'
 
-      - name: Sync Capacitor and native text-to-speech plugin
+      - name: Sync Capacitor with native TTS and speech recognition
         run: npx cap sync android
 
       - name: Build debug APK
