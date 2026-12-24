@@ -32,7 +32,7 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Render exact New Way splash mark as Android icon PNG
+      - name: Install Sherpa offline Urdu speech engines\n        run: python scripts/install-sherpa-android.py\n\n      - name: Render exact New Way splash mark as Android icon PNG
         run: |
           python -m pip install --quiet cairosvg
           python -c "import cairosvg; cairosvg.svg2png(url='assets/logo.svg', write_to='assets/icon.png', output_width=1024, output_height=1024)"
