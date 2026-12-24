@@ -37,12 +37,12 @@ settings.write_text(s, encoding="utf-8")
 
 app_gradle = Path("android/app/build.gradle")
 ag = app_gradle.read_text(encoding="utf-8")
-repo_block = re.search(r"repositories\\s*\\{", ag)
+repo_block = re.search(r"repositories\s*\{", ag)
 if not repo_block:
-    ag = ag.replace("dependencies {", "repositories {\\n    google()\\n    mavenCentral()\\n    maven { url 'https://jitpack.io' }\\n}\\n\\ndependencies {", 1)
+    ag = ag.replace("dependencies {", "repositories {\n    google()\n    mavenCentral()\n    maven { url 'https://jitpack.io' }\n}\n\ndependencies {", 1)
 else:
     pos = repo_block.end()
-    ag = ag[:pos] + "\\n    google()\\n    mavenCentral()\\n    maven { url 'https://jitpack.io' }" + ag[pos:]
+    ag = ag[:pos] + "\n    google()\n    mavenCentral()\n    maven { url 'https://jitpack.io' }" + ag[pos:]
 app_gradle.write_text(ag, encoding="utf-8")
 
 
