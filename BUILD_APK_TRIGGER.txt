@@ -1,0 +1,1 @@
+Build request: regenerate the New Way Business Manager Android debug APK with the existing native speech-recognition and Sherpa offline voice plugins. The hosted app is deployed at version 66.
