@@ -4,12 +4,24 @@ import re
 app = Path("android/app")
 main = app / "src/main"
 kotlin_src = Path("android-native/SherpaVoicePlugin.kt")
-dest = main / "java/com/newway/businessmanager/SherpaVoicePlugin.kt"
+dest = main / "kotlin/com/newway/businessmanager/SherpaVoicePlugin.kt"
 dest.parent.mkdir(parents=True, exist_ok=True)
 dest.write_text(kotlin_src.read_text(encoding="utf-8"), encoding="utf-8")
 
+# Enable Kotlin compilation for the native Sherpa plugin in the generated project.
+root_build = Path("android/build.gradle")
+rb = root_build.read_text(encoding="utf-8")
+if "kotlin-gradle-plugin" not in rb:
+    if "dependencies {" in rb:
+        rb = rb.replace("dependencies {", 'dependencies {\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21"', 1)
+    else:
+        raise SystemExit("Root build.gradle has no buildscript dependencies block")
+root_build.write_text(rb, encoding="utf-8")
+
 gradle = app / "build.gradle"
 g = gradle.read_text(encoding="utf-8")
+if "org.jetbrains.kotlin.android" not in g:
+    g = g.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'", 1)
 if "com.github.k2-fsa.sherpa-onnx:sherpa-onnx" not in g:
     if "dependencies {" not in g:
         raise SystemExit("app/build.gradle has no dependencies block")
