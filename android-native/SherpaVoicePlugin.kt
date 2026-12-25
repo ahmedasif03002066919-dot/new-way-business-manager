@@ -100,6 +100,24 @@ class SherpaVoicePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun requestMicrophonePermission(call: PluginCall) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) {
+            call.resolve(JSObject().put("granted", true))
+            return
+        }
+        requestPermissionForAlias("microphone", call, "microphonePermissionCheckResult")
+    }
+
+    @PermissionCallback
+    private fun microphonePermissionCheckResult(call: PluginCall) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) {
+            call.resolve(JSObject().put("granted", true))
+        } else {
+            call.reject("Microphone permission is required")
+        }
+    }
+
+    @PluginMethod
     fun listen(call: PluginCall) {
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
             requestPermissionForAlias("microphone", call, "microphonePermissionResult")
@@ -168,7 +186,7 @@ class SherpaVoicePlugin : Plugin() {
                 val audio = tts.generate(text, 0, 1.0f)
                 val shorts = ShortArray(audio.samples.size) { (audio.samples[it].coerceIn(-1f, 1f) * 32767).toInt().toShort() }
                 val track = AudioTrack.Builder()
-                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(audio.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                     .setBufferSizeInBytes(shorts.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build()
                 track.write(shorts, 0, shorts.size)
