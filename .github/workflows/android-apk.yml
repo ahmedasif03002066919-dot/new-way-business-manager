@@ -3,8 +3,6 @@ name: Build New Way Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
@@ -45,7 +43,7 @@ jobs:
           if not p.exists():
               p.write_text('''<?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <style name="AppTheme.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
                   <item name="android:windowSplashScreenBackground">#101114</item>
                   <item name="android:windowSplashScreenAnimatedIcon">@drawable/nw_transparent_splash</item>
                   <item name="android:windowSplashScreenAnimationDuration">1</item>
