@@ -37,10 +37,31 @@ jobs:
       - name: Install Sherpa offline Urdu speech engines
         run: python scripts/install-sherpa-android.py
 
-      - name: Render exact New Way splash mark as Android icon PNG
+      - name: Render the user's exact dark-gold NW screenshot as Android launcher icon
         run: |
           python -m pip install --quiet cairosvg
-          python -c "import cairosvg; cairosvg.svg2png(url='assets/logo.svg', write_to='assets/icon.png', output_width=1024, output_height=1024)"
+          python - <<'PY'
+          import cairosvg
+          svg = b"""<?xml version="1.0" encoding="UTF-8"?>
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <defs>
+              <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#242830"/>
+                <stop offset="1" stop-color="#15171c"/>
+              </linearGradient>
+              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#b9ad78"/>
+                <stop offset="0.55" stop-color="#81764f"/>
+                <stop offset="1" stop-color="#c4b77f"/>
+              </linearGradient>
+            </defs>
+            <rect width="1024" height="1024" fill="#101114"/>
+            <rect x="80" y="80" width="864" height="864" rx="252" fill="url(#panel)" stroke="url(#gold)" stroke-width="5"/>
+            <path d="M330 365 V660 L500 365 V660 M500 365 L620 660 L755 375"
+                  fill="none" stroke="#fff" stroke-width="39" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>"""
+          cairosvg.svg2png(bytestring=svg, write_to="assets/icon.png", output_width=1024, output_height=1024)
+          PY
 
       - name: Generate official New Way launcher icons
         run: npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#101114' --iconBackgroundColorDark '#101114' --splashBackgroundColor '#101114' --splashBackgroundColorDark '#101114'
