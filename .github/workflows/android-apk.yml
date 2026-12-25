@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Install dependencies and generate Android project
         run: |
@@ -73,7 +73,7 @@ jobs:
                       if key in block:
                           block = re.sub(rf'<item name="{re.escape(key)}">.*?</item>', item, block, flags=re.S)
                       else:
-                          block += "\n        " + item
+                          block += "\\n        " + item
                   s = s[:a] + block + s[b:]
               p.write_text(s)
           d = Path("android/app/src/main/res/drawable/nw_transparent_splash.xml")
