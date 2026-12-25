@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<rect width="1024" height="1024" rx="220" fill="#101114"/>
-<rect x="54" y="54" width="916" height="916" rx="184" fill="#191a1e" stroke="#d6b66d" stroke-width="18"/>
-<g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-<path d="M205 748V276L512 748V276" stroke-width="76"/>
-<path d="M522 292L665 732L808 292" stroke-width="68"/>
-</g>
+  <defs>
+    <filter id="goldGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="0.72 0 0 0 0.18  0 0.58 0 0 0.14  0 0 0.28 0 0.04  0 0 0 0.55 0" result="gold"/>
+      <feMerge><feMergeNode in="gold"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#goldGlow)">
+    <rect x="68" y="68" width="888" height="888" rx="258" fill="#1a1d23" stroke="#a99a69" stroke-width="8"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M310 680V344L510 680V344" stroke-width="50"/>
+    <path d="M530 354L615 675L700 354" stroke-width="50"/>
+  </g>
 </svg>
