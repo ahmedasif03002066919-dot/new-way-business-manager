@@ -95,7 +95,25 @@ jobs:
           from pathlib import Path
           from PIL import Image
           import cairosvg, io
-          svg = Path("assets/logo.svg").read_bytes()
+          # Recreate the launcher mark from the user's supplied splash screenshot.
+          svg = b"""<?xml version="1.0" encoding="UTF-8"?>
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <defs>
+              <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#242830"/>
+                <stop offset="1" stop-color="#15171c"/>
+              </linearGradient>
+              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#b9ad78"/>
+                <stop offset="0.55" stop-color="#81764f"/>
+                <stop offset="1" stop-color="#c4b77f"/>
+              </linearGradient>
+            </defs>
+            <rect width="1024" height="1024" fill="#101114"/>
+            <rect x="80" y="80" width="864" height="864" rx="252" fill="url(#panel)" stroke="url(#gold)" stroke-width="5"/>
+            <path d="M330 365 V660 L500 365 V660 M500 365 L620 660 L755 375"
+                  fill="none" stroke="#fff" stroke-width="39" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>"""
           logo = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg, output_width=1024, output_height=1024))).convert("RGBA")
           res = Path("android/app/src/main/res")
           # Restore the same New Way white-mark logo used by the in-app splash.
