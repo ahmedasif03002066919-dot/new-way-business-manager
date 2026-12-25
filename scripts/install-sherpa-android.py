@@ -95,6 +95,8 @@ manifest = main / "AndroidManifest.xml"
 m = manifest.read_text(encoding="utf-8")
 if "android.permission.RECORD_AUDIO" not in m:
     m = m.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application', 1)
+if "android.intent.action.TTS_SERVICE" not in m:
+    m = m.replace("<application", '<queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n    <application', 1)
 manifest.write_text(m, encoding="utf-8")
 
 activities = list((main / "java").rglob("MainActivity.java"))
