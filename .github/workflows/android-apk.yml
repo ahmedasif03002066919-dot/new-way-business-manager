@@ -88,6 +88,39 @@ jobs:
           ''')
           PY
 
+      - name: Restore New Way home-screen launcher icon
+        run: |
+          python3 -m pip install --quiet pillow cairosvg
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import cairosvg, io
+          svg = Path("assets/logo.svg").read_bytes()
+          logo = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg, output_width=1024, output_height=1024))).convert("RGBA")
+          res = Path("android/app/src/main/res")
+          # Restore the same New Way white-mark logo used by the in-app splash.
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              d = res / folder
+              d.mkdir(parents=True, exist_ok=True)
+              logo.resize((size,size), Image.Resampling.LANCZOS).save(d / "ic_launcher.png")
+              logo.resize((size,size), Image.Resampling.LANCZOS).save(d / "ic_launcher_round.png")
+          # Adaptive icon foreground uses transparent padding so Android keeps the full mark visible.
+          fg = Image.new("RGBA", (1024,1024), (0,0,0,0))
+          mark = logo.resize((820,820), Image.Resampling.LANCZOS)
+          fg.alpha_composite(mark, ((1024-820)//2, (1024-820)//2))
+          (res / "drawable").mkdir(parents=True, exist_ok=True)
+          fg.save(res / "drawable" / "ic_launcher_foreground.png")
+          anydpi = res / "mipmap-anydpi-v26"
+          if anydpi.exists():
+              for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+                  p = anydpi / name
+                  if p.exists():
+                      p.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background" />\n    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n</adaptive-icon>\n''')
+          colors = res / "values" / "ic_launcher_background.xml"
+          colors.parent.mkdir(parents=True, exist_ok=True)
+          colors.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#101114</color></resources>\n''')
+          PY
+
       - name: Build debug APK
         run: |
           cd android
