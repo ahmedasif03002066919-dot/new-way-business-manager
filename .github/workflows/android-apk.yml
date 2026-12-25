@@ -1,0 +1,104 @@
+name: Build New Way Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out app source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies and generate Android project
+        run: |
+          npm install
+          mkdir -p www
+          test -f www/index.html || printf '<!doctype html><title>New Way</title>' > www/index.html
+          npx cap add android
+
+      - name: Remove Android 12+ launcher-icon splash
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/res/values-v31/styles.xml")
+          p.parent.mkdir(parents=True, exist_ok=True)
+          if not p.exists():
+              p.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+                  <item name="android:windowSplashScreenBackground">#101114</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/nw_transparent_splash</item>
+                  <item name="android:windowSplashScreenAnimationDuration">1</item>
+              </style>
+          </resources>
+          ''')
+          else:
+              s = p.read_text()
+              if "AppTheme.NoActionBar" not in s:
+                  s = s.replace("</resources>", '''    <style name="AppTheme.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+                  <item name="android:windowSplashScreenBackground">#101114</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/nw_transparent_splash</item>
+                  <item name="android:windowSplashScreenAnimationDuration">1</item>
+              </style>
+          </resources>''')
+              else:
+                  start = s.find('name="AppTheme.NoActionBar"')
+                  a = s.rfind("<style", 0, start)
+                  b = s.find("</style>", start)
+                  block = s[a:b]
+                  for key, value in [
+                      ("android:windowSplashScreenBackground", "#101114"),
+                      ("android:windowSplashScreenAnimatedIcon", "@drawable/nw_transparent_splash"),
+                      ("android:windowSplashScreenAnimationDuration", "1"),
+                  ]:
+                      item = f'<item name="{key}">{value}</item>'
+                      if key in block:
+                          block = re.sub(rf'<item name="{re.escape(key)}">.*?</item>', item, block, flags=re.S)
+                      else:
+                          block += "\n        " + item
+                  s = s[:a] + block + s[b:]
+              p.write_text(s)
+          d = Path("android/app/src/main/res/drawable/nw_transparent_splash.xml")
+          d.parent.mkdir(parents=True, exist_ok=True)
+          d.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="1dp" android:height="1dp"
+              android:viewportWidth="1" android:viewportHeight="1">
+              <path android:fillColor="#00101114" android:pathData="M0,0h1v1h-1z"/>
+          </vector>
+          ''')
+          PY
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-way-business-manager-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
